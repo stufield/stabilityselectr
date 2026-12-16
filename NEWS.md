@@ -1,3 +1,7 @@
+# stabilityselectr (development version)
+
+*
+
 # stabilityselectr 0.2.0
 
 * Bug fixes
