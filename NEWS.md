@@ -82,6 +82,9 @@ with an error, or give a different result:
 
 ## Dependencies
 
+* **glmnet** (>= 5.2) is now required. The stopping point of its solver changed
+  between 5.0 and 5.2, so the borderline selections of the `cox` kernel differ
+  for the same `r_seed`, and the `cox` snapshot tests fail with 5.0.
 * `plot.pclust()` checks that **patchwork** is installed and gives a clear
   message if not.
 * `.restore_rng_kind()` is now a copy in the package of the unexported
