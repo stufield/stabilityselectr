@@ -71,6 +71,16 @@ stability_cluster <- function(data, k, n_iter = 100L, r_seed = 1234) {
   data <- data.matrix(data, rownames.force = FALSE)
   n    <- nrow(data)
 
+  stopifnot(
+    "`k` must be a single whole number >= 2." =
+      !missing(k) && .is_num1(k, lo = 2, whole = TRUE),
+    "`n_iter` must be a single whole number >= 1." =
+      .is_num1(n_iter, lo = 1, whole = TRUE),
+    # `pam()` is fit on each half of the data, which needs `k < n / 2`
+    "`k` is too large for the number of samples; it must be < n / 2." =
+      k < floor(n / 2)
+  )
+
   # set RNG for reproducibility
   # Claude says "L'Ecuyer-CMRG" is better cross
   # platform & in parallel processing
