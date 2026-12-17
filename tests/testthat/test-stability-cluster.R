@@ -35,6 +35,22 @@ test_that("`stability_cluster()` works for a very small number of iterations", {
   }
 })
 
+test_that("`stability_cluster()` is reproducible and restores the RNG kind", {
+  kind <- RNGkind()
+  a <- stability_cluster(progeny_data, k = 2L, n_iter = 5L, r_seed = 3)
+  b <- stability_cluster(progeny_data, k = 2L, n_iter = 5L, r_seed = 3)
+  expect_equal(a, b)
+  expect_equal(RNGkind(), kind)
+})
+
+test_that("`stability_cluster()` accepts a data frame", {
+  df <- as.data.frame(progeny_data)
+  expect_equal(
+    stability_cluster(df, k = 2L, n_iter = 4L, r_seed = 1),
+    stability_cluster(progeny_data, k = 2L, n_iter = 4L, r_seed = 1)
+  )
+})
+
 test_that("`stability_cluster()` traps bad `k` and `n_iter`", {
   # a bad `k` used to return a nonsense 1-row result (the error in `pam()`
   #  only gave a warning from `mclapply()`)
