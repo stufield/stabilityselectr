@@ -57,3 +57,26 @@ test_that("`calc_emp_fdr()` needs permutation data and a threshold sequence", {
   expect_error(calc_emp_fdr(ss_perm, 1.5),
                "`thresh` must be numeric in [0, 1]", fixed = TRUE)
 })
+
+test_that("`calc_emp_fdr()` informs when averaging < 5 permutations", {
+  few <- ss_perm
+  few$permpath_list <- few$permpath_list[1:3]
+  withr::local_options(list(signal.quiet = FALSE))
+  expect_message(calc_emp_fdr(few, 0.8), "Returning mean of < 5 permutations")
+  expect_no_message(calc_emp_fdr(few, 0.8, warn = FALSE))
+  expect_no_message(calc_emp_fdr(ss_perm, 0.8))
+})
+
+test_that("`calc_emp_fdr()` handles duplicated thresholds", {
+  # ties in the max selection probability give repeated thresholds
+  dup <- calc_emp_fdr(ss_perm, c(0.8, 0.8, 0.6))
+  expect_length(dup, 3L)
+  expect_equal(unname(dup[1L]), unname(dup[2L]))
+  expect_equal(unname(dup[3L]), unname(calc_emp_fdr(ss_perm, 0.6)))
+})
+
+test_that("the mean false positives never increase with the threshold", {
+  fp <- calc_emp_fdr(ss_perm, seq(0.1, 1, by = 0.1))
+  expect_false(is.unsorted(rev(unname(fp))))
+  expect_equal(unname(fp[length(fp)]), 0)    # nothing selected at 1.0
+})
