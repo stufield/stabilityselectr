@@ -243,40 +243,43 @@ stability_selection <- function(x, y = NULL,
   permpath_list <- NULL
 
   # THE ACTION ----
-  stab_time <- system.time(
-    stabpath_mat <- .mclapply_stop(seq_len(n_iter), function(i) {
-      withr::local_seed(r_seed + i)
-      calc_stability_paths(x, y,
-                           kernel         = kernel,
-                           lambda_seq     = lambda_seq,
-                           alpha          = alpha,
-                           Pw             = Pw,
-                           beta_threshold = beta_threshold,
-                           elastic_alpha  = elastic_alpha,
-                           standardize    = standardize)
-    }, n_cores) |> Reduce(f = "+")
-  )
+  # `proc.time()` in place of `system.time()`: if the iterations error,
+  #   `system.time()` prints "Timing stopped at: ..." (to stdout) as well
+  #   as the error, which is noise in a non-interactive session or test
+  t0 <- proc.time()
+  stabpath_mat <- .mclapply_stop(seq_len(n_iter), function(i) {
+    withr::local_seed(r_seed + i)
+    calc_stability_paths(x, y,
+                         kernel         = kernel,
+                         lambda_seq     = lambda_seq,
+                         alpha          = alpha,
+                         Pw             = Pw,
+                         beta_threshold = beta_threshold,
+                         elastic_alpha  = elastic_alpha,
+                         standardize    = standardize)
+  }, n_cores) |> Reduce(f = "+")
+  stab_time <- proc.time() - t0
   signal_done(
     "Stablity path run time:",
     paste0(value(round(stab_time["elapsed"], 4L)), "s")
   )
 
   if ( n_perm > 0L ) {
-    perm_time <- system.time(
-      permpath_list <- lapply(perm_seq, function(.j) {
-        .mclapply_stop(seq_len(n_iter), function(i) {
-          withr::local_seed(r_seed + i)
-          calc_stability_paths(x, perm_y[[.j]],
-                               kernel         = kernel,
-                               lambda_seq     = perm_lambda,
-                               alpha          = alpha,
-                               Pw             = Pw,
-                               standardize    = standardize,
-                               beta_threshold = beta_threshold,
-                               elastic_alpha  = elastic_alpha)
-          }, n_cores) |> Reduce(f = "+")
-      }) |> setNames(sprintf("Perm_%03i", perm_seq))
-    )
+    t0 <- proc.time()
+    permpath_list <- lapply(perm_seq, function(.j) {
+      .mclapply_stop(seq_len(n_iter), function(i) {
+        withr::local_seed(r_seed + i)
+        calc_stability_paths(x, perm_y[[.j]],
+                             kernel         = kernel,
+                             lambda_seq     = perm_lambda,
+                             alpha          = alpha,
+                             Pw             = Pw,
+                             standardize    = standardize,
+                             beta_threshold = beta_threshold,
+                             elastic_alpha  = elastic_alpha)
+        }, n_cores) |> Reduce(f = "+")
+    }) |> setNames(sprintf("Perm_%03i", perm_seq))
+    perm_time <- proc.time() - t0
     signal_done(
       "Perm path run time:",
       paste0(value(round(perm_time["elapsed"], 4L)), "s")

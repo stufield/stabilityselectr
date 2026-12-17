@@ -323,4 +323,12 @@ test_that("an error inside the parallel iterations is not swallowed", {
     "Failed in 4 of 4 parallel iterations: In ridge regression",
     fixed = TRUE
   )
+  # `system.time()` printed "Timing stopped at: ..." on an error
+  out <- capture.output(
+    try(suppressWarnings(
+      stability_selection(x, rnorm(nrow(x)), kernel = "ridge",
+                          elastic_alpha = 0, n_iter = 2L, parallel = TRUE)
+    ), silent = TRUE)
+  )
+  expect_false(any(grepl("Timing stopped", out)))
 })
