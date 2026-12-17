@@ -1,6 +1,15 @@
 # stabilityselectr (development version)
 
-*
+## Maintenance
+
+* The unit tests for the `cox` kernel are now snapshots, which are from
+  **glmnet** 5.2. The selections of a few borderline features differ between
+  glmnet 5.0 and 5.2 (the stopping point of its solver changed), so the
+  snapshots fail with 5.0. After a future **glmnet** update, review the diff
+  and accept the new snapshot.
+* The snapshots of the stability path row sums are rounded to 3 decimals before
+  they are printed, and always show all 3 (`24.490`, not `24.49`), so they do
+  not depend on the CPU.
 
 # stabilityselectr 0.2.0
 

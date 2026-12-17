@@ -41,16 +41,14 @@ test_that("`stability_selection()` generates the correct values", {
                paste0("feat_", letters[1:20L]))
   expect_equal(sum(ss$stabpath_matrix), 1202.365)
 
-  # The row sums are multiples of 0.005,
-  # several are *exactly* on a rounding boundary
-  # Rounding to the 3 decimals removes the noise
-  withr::with_options(list(pillar.sigfig = 5L),
-    expect_snapshot(
-      print(
-        tibble::enframe(
-          round(rowSums(ss$stabpath_matrix), 3L), "feat", "rowsum"
-        ), n = Inf)
-    )
+  # The row sums are multiples of 0.005, several are *exactly* on a
+  #  rounding boundary. `fmt_3()` rounds to the 3 decimals, always,
+  #  which removes the noise
+  expect_snapshot(
+    print(
+      tibble::enframe(
+        fmt_3(rowSums(ss$stabpath_matrix)), "feat", "rowsum"
+      ), n = Inf)
   )
 })
 
@@ -148,13 +146,16 @@ test_that("`stability_selection()` generates expected values for the Cox kernel"
   expect_length(ss_cox$perm_lambda, 20L)
   expect_equal(dim(ss_cox$stabpath_matrix),
                c(ncol(xcox), length(ss_cox$lambda)))
-  expect_equal(sum(ss_cox$stabpath_matrix), 24.465)
 
-  withr::with_options(list(pillar.sigfig = 4L),
-    expect_snapshot(
-      print(
-        tibble::enframe(rowSums(ss_cox$stabpath_matrix), "feat", "rowsum"),
-        n = Inf)
-    )
-  )
+  # Snapshot: the borderline selections depend on where `glmnet()` stops
+  #   iterating; differs between glmnet versions (5.0 vs 5.2).
+  #   If a new glmnet changes them, review the diff and accept
+  #   the new snapshot. Sums rounded to 3 dp to simplify
+  expect_snapshot({
+    print(fmt_3(sum(ss_cox$stabpath_matrix)), quote = FALSE)
+    print(
+      tibble::enframe(
+        fmt_3(rowSums(ss_cox$stabpath_matrix)), "feat", "rowsum"
+      ), n = Inf)
+  })
 })
