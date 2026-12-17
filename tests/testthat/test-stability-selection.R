@@ -247,6 +247,28 @@ test_that("`calc_stability_paths()` leaves the search path unchanged", {
   expect_equal(search(), before)
 })
 
+test_that("`calc_stability_paths()` traps unknown kernels and bad ridge input", {
+  lam <- ss$lambda[1:5]
+  expect_error(
+    calc_stability_paths(x, y, "foo", lambda_seq = lam, alpha = 0.8, Pw = 0.5),
+    "Could not find appropriate 'kernel'"
+  )
+  expect_error(
+    calc_stability_paths(x, rnorm(nrow(x)), "ridge", lambda_seq = lam,
+                         alpha = 0.8, Pw = 0.5, standardize = TRUE),
+    "a `beta_threshold = 0` performs no feature selection", fixed = TRUE
+  )
+})
+
+# Permutations ----
+test_that("`stability_selection()` creates the permutation (null) paths", {
+  expect_true(ss_perm$perm_data)
+  expect_length(ss_perm$permpath_list, 10L)
+  expect_named(ss_perm$permpath_list, sprintf("Perm_%03i", 1:10))
+  expect_equal(dim(ss_perm$permpath_max), c(20L, 11L))
+  expect_true(all(vapply(ss_perm$permpath_list, is_stabpath_matrix, NA)))
+})
+
 test_that("permutation works for a `survival::Surv` response and for PCA", {
   # a `Surv` response is a matrix, but not of class "matrix"; it used to
   # fail with 'subscript out of bounds'
@@ -268,6 +290,23 @@ test_that("a 1-column matrix response keeps its shape when permuted", {
   ss1 <- stability_selection(x, y1c, kernel = "lasso", n_iter = 3L,
                              n_perm = 2L, r_seed = 1)
   expect_length(ss1$permpath_list, 2L)
+})
+
+# Other kernels ----
+test_that("`stability_selection()` works for `lasso`, `ridge`, `multinomial`", {
+  yc <- rnorm(nrow(x))
+  lasso <- stability_selection(x, yc, kernel = "lasso", n_iter = 3L)
+  expect_equal(lasso$kernel, "lasso")
+  expect_s4_class(lasso$beta, "dgCMatrix")
+
+  ridge <- stability_selection(x, yc, kernel = "ridge", elastic_alpha = 0,
+                               beta_threshold = 0.01, n_iter = 3L)
+  expect_equal(ridge$kernel, "ridge")
+
+  ymult <- sample(letters[1:3], nrow(x), replace = TRUE)
+  mult  <- stability_selection(x, ymult, kernel = "multinomial", n_iter = 3L)
+  expect_equal(mult$kernel, "multinomial")
+  expect_equal(dim(mult$stabpath_matrix), c(ncol(x), length(mult$lambda)))
 })
 
 # Errors in parallel workers ----
