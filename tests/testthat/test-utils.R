@@ -2,6 +2,19 @@
 # Setup ----
 withr::local_options(list(signal.quiet = TRUE))
 
+# .check_perm ----
+test_that("`.check_perm()` traps objects without permutations", {
+  expect_error(.check_perm(1:3), "`x` must be a `stab_sel` object.",
+               fixed = TRUE)
+  expect_error(.check_perm(ss), "`x` must be created with `n_perm > 0`.",
+               fixed = TRUE)
+  expect_error(
+    .check_perm(modifyList(ss_perm, list(permpath_list = NULL))),
+    "`x` is missing permuted (null) data.", fixed = TRUE
+  )
+  expect_no_error(.check_perm(ss_perm))
+})
+
 # .restore_rng_kind ----
 test_that("`.restore_rng_kind()` restores all 3 kinds, as the withr original", {
   withr::defer(RNGkind("default", "default", "default"))
