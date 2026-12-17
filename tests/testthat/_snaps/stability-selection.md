@@ -54,32 +54,31 @@
 # `stability_selection()` generates the correct values
 
     Code
-      print(tibble::enframe(round(rowSums(ss$stabpath_matrix), 3L), "feat", "rowsum"),
-      n = Inf)
+      print(tibble::enframe(fmt_3(rowSums(ss$stabpath_matrix)), "feat", "rowsum"), n = Inf)
     Output
       # A tibble: 20 x 2
          feat   rowsum
-         <chr>   <dbl>
+         <chr>  <chr> 
        1 feat_a 61.495
-       2 feat_b 55.08 
-       3 feat_c 60.34 
+       2 feat_b 55.080
+       3 feat_c 60.340
        4 feat_d 74.625
-       5 feat_e 56.81 
+       5 feat_e 56.810
        6 feat_f 53.005
-       7 feat_g 54.04 
+       7 feat_g 54.040
        8 feat_h 56.485
-       9 feat_i 52.46 
-      10 feat_j 76.23 
-      11 feat_k 49.62 
+       9 feat_i 52.460
+      10 feat_j 76.230
+      11 feat_k 49.620
       12 feat_l 52.365
       13 feat_m 84.845
       14 feat_n 52.565
       15 feat_o 49.195
-      16 feat_p 46.06 
+      16 feat_p 46.060
       17 feat_q 59.025
-      18 feat_r 66.58 
-      19 feat_s 62.3  
-      20 feat_t 79.24 
+      18 feat_r 66.580
+      19 feat_s 62.300
+      20 feat_t 79.240
 
 # the S3 `summary` method generates correct output
 
@@ -143,49 +142,54 @@
 # `stability_selection()` generates expected values for the Cox kernel
 
     Code
-      print(tibble::enframe(rowSums(ss_cox$stabpath_matrix), "feat", "rowsum"), n = Inf)
+      print(fmt_3(sum(ss_cox$stabpath_matrix)), quote = FALSE)
+    Output
+      [1] 24.490
+    Code
+      print(tibble::enframe(fmt_3(rowSums(ss_cox$stabpath_matrix)), "feat", "rowsum"),
+      n = Inf)
     Output
       # A tibble: 40 x 2
          feat        rowsum
-         <chr>        <dbl>
-       1 seq.2802.68  0    
-       2 seq.9251.29  0.26 
-       3 seq.1942.70  0.305
-       4 seq.5751.80  0.335
-       5 seq.9608.12  0    
-       6 seq.3459.49  3.13 
-       7 seq.3865.56  0    
-       8 seq.3363.21  0    
-       9 seq.4487.88  0.13 
-      10 seq.5994.84  0.015
-      11 seq.9011.72  0.62 
-      12 seq.2902.23  6.225
-      13 seq.2260.48  2.875
-      14 seq.4936.96  0.69 
-      15 seq.2277.95  0.915
-      16 seq.2953.31  0    
-      17 seq.3032.11  2.695
-      18 seq.4330.4   0.025
-      19 seq.4914.10  0.04 
-      20 seq.3896.5   1.345
-      21 seq.5002.7   0.05 
-      22 seq.3476.4   0    
-      23 seq.1130.49  0.065
-      24 seq.6356.60  0    
-      25 seq.4579.40  0    
-      26 seq.8344.24  0    
-      27 seq.8441.53  0.395
-      28 seq.9360.55  0.08 
-      29 seq.7841.8   0    
-      30 seq.8142.63  0.03 
-      31 seq.4461.56  0.075
-      32 seq.9297.97  3.31 
-      33 seq.9396.38  0.075
-      34 seq.3300.26  0.08 
-      35 seq.2772.14  0.135
-      36 seq.6615.18  0    
-      37 seq.8797.98  0.35 
-      38 seq.9879.88  0    
-      39 seq.8993.16  0.03 
-      40 seq.9373.82  0.185
+         <chr>       <chr> 
+       1 seq.2802.68 0.000 
+       2 seq.9251.29 0.260 
+       3 seq.1942.70 0.305 
+       4 seq.5751.80 0.335 
+       5 seq.9608.12 0.000 
+       6 seq.3459.49 3.145 
+       7 seq.3865.56 0.000 
+       8 seq.3363.21 0.000 
+       9 seq.4487.88 0.130 
+      10 seq.5994.84 0.020 
+      11 seq.9011.72 0.620 
+      12 seq.2902.23 6.230 
+      13 seq.2260.48 2.875 
+      14 seq.4936.96 0.690 
+      15 seq.2277.95 0.910 
+      16 seq.2953.31 0.000 
+      17 seq.3032.11 2.695 
+      18 seq.4330.4  0.025 
+      19 seq.4914.10 0.040 
+      20 seq.3896.5  1.350 
+      21 seq.5002.7  0.050 
+      22 seq.3476.4  0.000 
+      23 seq.1130.49 0.065 
+      24 seq.6356.60 0.000 
+      25 seq.4579.40 0.000 
+      26 seq.8344.24 0.000 
+      27 seq.8441.53 0.395 
+      28 seq.9360.55 0.080 
+      29 seq.7841.8  0.000 
+      30 seq.8142.63 0.030 
+      31 seq.4461.56 0.075 
+      32 seq.9297.97 3.310 
+      33 seq.9396.38 0.075 
+      34 seq.3300.26 0.080 
+      35 seq.2772.14 0.135 
+      36 seq.6615.18 0.000 
+      37 seq.8797.98 0.350 
+      38 seq.9879.88 0.000 
+      39 seq.8993.16 0.030 
+      40 seq.9373.82 0.185 
 

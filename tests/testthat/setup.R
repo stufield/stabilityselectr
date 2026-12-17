@@ -1,4 +1,6 @@
 
+fmt_3 <- helpr::be_hard(formatC, format = "f", digits = 3L)
+
 create_local_objects <- function(n = 100, p = 20, env = teardown_env()) {
   withr::local_options(list(signal.quiet = TRUE))
   nms       <- paste0("feat", "_", head(letters, p))
