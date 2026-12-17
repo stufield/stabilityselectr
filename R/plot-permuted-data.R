@@ -38,7 +38,7 @@ plot_permuted_data <- function(x, which = NULL, ...) {
   x$lambda          <- x$perm_lambda
   x$stabpath_matrix <- x$permpath_list[[which]]
   # No further permutations of the null: skip the (slow) empirical FDR
-  # in `summary()` and the permutation cutoff lines in the plot
+  #   in `summary()` and the permutation cutoff lines in the plot
   x$perm_data       <- FALSE
   plot(x, add_perm = FALSE, ...)
 }

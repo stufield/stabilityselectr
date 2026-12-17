@@ -29,7 +29,7 @@ plot.pclust <- function(x, ...) {
     rn2col("cluster")
 
   # `cluster` is a factor in the order of `k`; as a character the x-axis is
-  # sorted alphabetically, e.g. "k=10" before "k=2" for the default `2:10`
+  #   sorted alphabetically, e.g. "k=10" before "k=2" for the default `2:10`
   k_lvls <- pdf$cluster
   pdf$cluster <- factor(pdf$cluster, levels = k_lvls)
   pdf <- pdf |>
@@ -38,7 +38,7 @@ plot.pclust <- function(x, ...) {
   pdf$type <- factor(pdf$type, levels = c("progeny_score", "null_score"))
 
   # The CI95 is of the progeny scores only (not the null), so only
-  # draw the error bars for the progeny points
+  #   draw the error bars for the progeny points
   ci_df <- pdf[pdf$type == "progeny_score", ]
 
   p1 <- pdf |>

@@ -271,7 +271,7 @@ test_that("`stability_selection()` creates the permutation (null) paths", {
 
 test_that("permutation works for a `survival::Surv` response and for PCA", {
   # a `Surv` response is a matrix, but not of class "matrix"; it used to
-  # fail with 'subscript out of bounds'
+  #   fail with 'subscript out of bounds'
   xcox <- feature_matrix(log_rfu(simdata))
   ycox <- survival::Surv(simdata$time, simdata$status)
   ss_cox <- stability_selection(xcox, ycox, kernel = "cox", n_iter = 3L,

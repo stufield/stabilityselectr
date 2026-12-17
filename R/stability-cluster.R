@@ -103,9 +103,9 @@ stability_cluster <- function(data, k, n_iter = 100L, r_seed = 1234) {
   do.call(what = base::rbind) |> t()
 
   # Proportion of the iterations each sample (row) was assigned to each
-  # cluster. `tabulate()` with `nbins = k` keeps all `k` columns, even for a
-  # sample never assigned to some cluster (and for small `n_iter`); `table()`
-  # dropped the empty clusters, so rows were of unequal length and failed.
+  #   cluster. `tabulate()` with `nbins = k` keeps all `k` columns, even for a
+  #   sample never assigned to some cluster (and for small `n_iter`); `table()`
+  #   dropped the empty clusters, so rows were of unequal length and failed.
   prob <- apply(c_mat, 1L, function(.x) tabulate(.x, nbins = k) / length(.x)) |>
     t()
   colnames(prob) <- paste0("k=", seq_len(k))
