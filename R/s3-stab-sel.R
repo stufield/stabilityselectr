@@ -212,9 +212,11 @@ plot.stab_sel <- function(x, thresh = 0.60,
     summary_df <- dplyr::arrange(summary_df, dplyr::desc(AUC))
   }
 
-  legend_cols <- dplyr::case_when(L > 12 & L < 24 ~ 2,
-                                  L > 24 & L < 36 ~ 3,
-                                  L > 36 ~ 4,
+  # legend columns; the old `L > 12 & L < 24` etc. left L = 24 and L = 36
+  # (and the `TRUE` case) with 1 column
+  legend_cols <- dplyr::case_when(L > 36 ~ 4,
+                                  L > 24 ~ 3,
+                                  L > 12 ~ 2,
                                   TRUE ~ 1)
 
   # pre-process the x-axis values for dplyr::left_join to the prob. paths
