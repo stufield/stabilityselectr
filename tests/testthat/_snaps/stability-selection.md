@@ -54,31 +54,32 @@
 # `stability_selection()` generates the correct values
 
     Code
-      print(tibble::enframe(rowSums(ss$stabpath_matrix), "feat", "rowsum"), n = Inf)
+      print(tibble::enframe(round(rowSums(ss$stabpath_matrix), 3L), "feat", "rowsum"),
+      n = Inf)
     Output
       # A tibble: 20 x 2
          feat   rowsum
          <chr>   <dbl>
-       1 feat_a  61.50
-       2 feat_b  55.08
-       3 feat_c  60.34
-       4 feat_d  74.63
-       5 feat_e  56.81
-       6 feat_f  53.00
-       7 feat_g  54.04
-       8 feat_h  56.48
-       9 feat_i  52.46
-      10 feat_j  76.23
-      11 feat_k  49.62
-      12 feat_l  52.37
-      13 feat_m  84.85
-      14 feat_n  52.56
-      15 feat_o  49.20
-      16 feat_p  46.06
-      17 feat_q  59.02
-      18 feat_r  66.58
-      19 feat_s  62.3 
-      20 feat_t  79.24
+       1 feat_a 61.495
+       2 feat_b 55.08 
+       3 feat_c 60.34 
+       4 feat_d 74.625
+       5 feat_e 56.81 
+       6 feat_f 53.005
+       7 feat_g 54.04 
+       8 feat_h 56.485
+       9 feat_i 52.46 
+      10 feat_j 76.23 
+      11 feat_k 49.62 
+      12 feat_l 52.365
+      13 feat_m 84.845
+      14 feat_n 52.565
+      15 feat_o 49.195
+      16 feat_p 46.06 
+      17 feat_q 59.025
+      18 feat_r 66.58 
+      19 feat_s 62.3  
+      20 feat_t 79.24 
 
 # the S3 `summary` method generates correct output
 

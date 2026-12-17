@@ -41,11 +41,15 @@ test_that("`stability_selection()` generates the correct values", {
                paste0("feat_", letters[1:20L]))
   expect_equal(sum(ss$stabpath_matrix), 1202.365)
 
-  withr::with_options(list(pillar.sigfig = 4L),
+  # The row sums are multiples of 0.005,
+  # several are *exactly* on a rounding boundary
+  # Rounding to the 3 decimals removes the noise
+  withr::with_options(list(pillar.sigfig = 5L),
     expect_snapshot(
       print(
-        tibble::enframe(rowSums(ss$stabpath_matrix), "feat", "rowsum"),
-        n = Inf)
+        tibble::enframe(
+          round(rowSums(ss$stabpath_matrix), 3L), "feat", "rowsum"
+        ), n = Inf)
     )
   )
 })
