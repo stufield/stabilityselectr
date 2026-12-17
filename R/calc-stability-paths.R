@@ -105,24 +105,20 @@ calc_stability_paths <- function(x, y = NULL, kernel,
 
   W <- .calcW(p, alpha, Pw, kernel)
 
-  # get selected features (0, 1)
-  h1 <- glmnet::glmnet(x1, y1, family = "binomial",
-                       lambda = lambda_seq,
-                       standardize = standardize,
-                       penalty.factor = W)$beta |>
-    as.logical() |> as.numeric()
-  h2 <- glmnet::glmnet(x2, y2, family = "binomial",
-                       lambda = lambda_seq,
-                       standardize = standardize,
-                       penalty.factor = W)$beta |>
-    as.logical() |> as.numeric()
-  # convert to same dim matrix as stabpath_matrix
-  first_half  <- matrix(h1, nrow = p)
-  second_half <- matrix(h2, nrow = p)
+  # selected (0, 1) for the features x lambda of 1 half of the data;
+  # the same fit is applied to both halves
+  fit_half <- function(.x, .y) {
+    glmnet::glmnet(.x, .y, family = "binomial",
+                   lambda = lambda_seq,
+                   standardize = standardize,
+                   penalty.factor = W)$beta |>
+      as.logical() |> as.numeric() |>
+      matrix(nrow = p)  # same dim as stabpath_matrix
+  }
 
   # add no. of selections for each feature by each lambda to stabpath_matrix
   # range: [0, 2]
-  first_half + second_half
+  fit_half(x1, y1) + fit_half(x2, y2)
 }
 
 
@@ -132,21 +128,17 @@ calc_stability_paths <- function(x, y = NULL, kernel,
 
   W <- .calcW(p, alpha, Pw, kernel)
 
-  h1 <- glmnet::glmnet(x1, y1, family = "gaussian",
-                       lambda = lambda_seq,
-                       standardize = standardize,
-                       penalty.factor = W,
-                       alpha = elastic_alpha)$beta |>
-    as.logical() |> as.numeric()
-  h2 <- glmnet::glmnet(x2, y2, family = "gaussian",
-                       lambda = lambda_seq,
-                       standardize = standardize,
-                       penalty.factor = W,
-                       alpha = elastic_alpha)$beta |>
-    as.logical() |> as.numeric()
-  first_half  <- matrix(h1, nrow = p)
-  second_half <- matrix(h2, nrow = p)
-  first_half + second_half
+  fit_half <- function(.x, .y) {
+    glmnet::glmnet(.x, .y, family = "gaussian",
+                   lambda = lambda_seq,
+                   standardize = standardize,
+                   penalty.factor = W,
+                   alpha = elastic_alpha)$beta |>
+      as.logical() |> as.numeric() |>
+      matrix(nrow = p)
+  }
+
+  fit_half(x1, y1) + fit_half(x2, y2)
 }
 
 
@@ -158,25 +150,17 @@ calc_stability_paths <- function(x, y = NULL, kernel,
 
   # all variables will (almost) always have non-zero coefficients
   # in ridge regression; implement a threshold for selection
-  h1 <- apply(glmnet::glmnet(x1, y1, family = "gaussian",
-                             alpha = 0, lambda = lambda_seq,
-                             standardize = standardize,
-                             penalty.factor = W)$beta,
-                      1:2,
-                      function(.x) ifelse(abs(.x) < beta_threshold, 0L, .x)) |>
-                  as.logical() |> as.numeric()
+  fit_half <- function(.x, .y) {
+    glmnet::glmnet(.x, .y, family = "gaussian",
+                   alpha = 0, lambda = lambda_seq,
+                   standardize = standardize,
+                   penalty.factor = W)$beta |>
+      apply(1:2, function(.b) ifelse(abs(.b) < beta_threshold, 0L, .b)) |>
+      as.logical() |> as.numeric() |>
+      matrix(nrow = p)
+  }
 
-  h2 <- apply(glmnet::glmnet(x2, y2, family = "gaussian",
-                             alpha = 0, lambda = lambda_seq,
-                             standardize = standardize,
-                             penalty.factor = W)$beta,
-                       1:2,
-                       function(.x) ifelse(abs(.x) < beta_threshold, 0L, .x)) |>
-                   as.logical() |> as.numeric()
-
-  first_half  <- matrix(h1, nrow = p)
-  second_half <- matrix(h2, nrow = p)
-  first_half + second_half
+  fit_half(x1, y1) + fit_half(x2, y2)
 }
 
 
