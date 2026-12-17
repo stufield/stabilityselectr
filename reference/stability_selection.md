@@ -230,7 +230,7 @@ plot(
 - emp_thresh:
 
   `numeric(n)`. A vector describing the empirical threshold values to be
-  used (`default = seq(1, 0.1, by = 0.01)`).
+  used (`default = seq(1, 0.1, by = -0.01)`).
 
 ## Value
 
@@ -411,7 +411,7 @@ colnames(x) <- replicate(n_feat, paste0("f_", fn()))
 y           <- sample(1:2, n_samp, replace = TRUE)
 stab_sel    <- stability_selection(x, y)
 #> ✓ Using kernel: 'binomial' and 1 core (serial)
-#> ✓ Stablity path run time: 2.92s
+#> ✓ Stablity path run time: 2.273s
 
 # Cox
 xcox <- feature_matrix(stabilityselectr:::log_rfu(simdata))
@@ -423,14 +423,14 @@ xcox <- feature_matrix(stabilityselectr:::log_rfu(simdata))
 ycox <- data.matrix(select(simdata, time, status))
 stab_sel_cox <- stability_selection(xcox, ycox, kernel = "cox", r_seed = 3)
 #> ✓ Using kernel: 'cox' and 1 core (serial)
-#> ✓ Stablity path run time: 1.068s
+#> ✓ Stablity path run time: 0.371s
 # Test for class `stab_sel`
 is_stab_sel(stab_sel)
 #> [1] TRUE
 
 # S3 print method
 stab_sel
-#> ══ Stability Selection (Kernel: binomial) ═════════
+#> ══ Stability Selection (Kernel: binomial) ═════════════════════════════
 #> • weakness (α)                0.5
 #> • P(α) -> (Pw)                0.2
 #> • iter                        100
