@@ -246,3 +246,19 @@ test_that("`calc_stability_paths()` leaves the search path unchanged", {
                                            standardize = TRUE))
   expect_equal(search(), before)
 })
+
+# Errors in parallel workers ----
+test_that("an error inside the parallel iterations is not swallowed", {
+  skip_on_os("windows")
+  # `ridge` with no `beta_threshold` errors in `calc_stability_paths()`, i.e.
+  #  inside the workers. `mclapply()` only warns, then the sum of the
+  #  `try-error`s failed with an unhelpful message (or gave a wrong result)
+  expect_error(
+    suppressWarnings(
+      stability_selection(x, rnorm(nrow(x)), kernel = "ridge",
+                          elastic_alpha = 0, n_iter = 4L, parallel = TRUE)
+    ),
+    "Failed in 4 of 4 parallel iterations: In ridge regression",
+    fixed = TRUE
+  )
+})

@@ -75,6 +75,35 @@ get_cores <- function() {
     (!whole || x == round(x))
 }
 
+#' Run `parallel::mclapply()` and stop if any worker failed
+#'
+#' `mclapply()` does not stop when a worker errors. It returns the
+#'   `try-error` (or `NULL` if the worker died) in place of the result and
+#'   gives only a warning. The caller then fails far from the cause, or
+#'   worse, returns a silently wrong result. Re-throw the first worker error.
+#'
+#' @param X A vector to iterate over.
+#' @param FUN A function applied to each element of `X`.
+#' @param n_cores `integer(1)`. The number of cores.
+#' @return A list of results, as for [parallel::mclapply()].
+#' @noRd
+.mclapply_stop <- function(X, FUN, n_cores) {
+  res <- mclapply(X, FUN, mc.set.seed = FALSE, mc.cores = n_cores)
+  failed <- vapply(res, function(.r) {
+    inherits(.r, "try-error") || is.null(.r)
+  }, NA)
+  if ( any(failed) ) {
+    err <- res[[which(failed)[1L]]]
+    msg <- if ( inherits(err, "try-error") ) {
+      conditionMessage(attr(err, "condition"))
+    } else {
+      "the worker process died without a result"
+    }
+    stop("Failed in ", value(sum(failed)), " of ", value(length(res)),
+         " parallel iterations: ", msg, call. = FALSE)
+  }
+  res
+}
 
 #' Internal for calculating the AUC for all stability paths
 #'   using the trapezoidal rule. Must use `abs()` because decreasing.

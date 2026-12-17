@@ -89,3 +89,17 @@ test_that("`progeny_k()` trips appropriate errors as expected", {
           "samples ... perhaps try `size` < 4"),
   )
 })
+
+test_that("an error inside a repeat (`size` too big) is reported clearly", {
+  skip_on_os("windows")
+  # `mclapply()` only warns about the failed worker; the error used to
+  #  surface later as 'length of dimnames [2] not equal to array extent'
+  expect_error(
+    suppressWarnings(
+      progeny_cluster(progeny_data, clust_iter = 2:4L, repeats = 2L,
+                      n_iter = 3L, size = 100)
+    ),
+    "Failed in 2 of 2 parallel iterations: You are probably progeny sampling",
+    fixed = TRUE
+  )
+})

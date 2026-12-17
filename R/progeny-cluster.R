@@ -117,20 +117,22 @@ progeny_cluster <- function(data, clust_iter = 2:10L, repeats = 10L,
   rng <- RNGkind("L'Ecuyer-CMRG")
   withr::defer(.restore_rng_kind(rng))
 
-  scores <- mclapply(seq(repeats), function(i) {
+  n_cores <- get_cores()
+
+  scores <- .mclapply_stop(seq_len(repeats), function(i) {
        withr::local_seed(i + r_seed)
        vapply(clust_iter, .calc_k, .data = data, FUN.VALUE = 0.1)
-    }, mc.set.seed = FALSE, mc.cores = get_cores()) |>
+    }, n_cores) |>
     do.call(what = rbind)
 
   # Generate reference data of random noise from orig data
   # set seed here too (not parallel)
   rdata <- withr::with_seed(r_seed, apply(data, 2L, sample)) # scrambled data
 
-  random_scores <- mclapply(seq(repeats), function(i) {
+  random_scores <- .mclapply_stop(seq_len(repeats), function(i) {
        withr::local_seed(i + r_seed)
       vapply(clust_iter, .calc_k, .data = rdata, FUN.VALUE = 0.1)
-    }, mc.set.seed = FALSE, mc.cores = get_cores()) |>
+    }, n_cores) |>
     do.call(what = base::rbind)
 
   stopifnot(identical(dim(scores), dim(random_scores))) # sanity check

@@ -77,7 +77,7 @@ stability_cluster <- function(data, k, n_iter = 100L, r_seed = 1234) {
   rng <- RNGkind("L'Ecuyer-CMRG")
   withr::defer(.restore_rng_kind(rng))
 
-  c_mat <- parallel::mclapply(1:n_iter, function(i) {
+  c_mat <- .mclapply_stop(seq_len(n_iter), function(i) {
     # set seed here and turn off mc control
     s <- withr::with_seed(
       i + r_seed, sample(n, floor(n / 2), replace = FALSE))
@@ -89,7 +89,7 @@ stability_cluster <- function(data, k, n_iter = 100L, r_seed = 1234) {
     out[s]  <- clust_idx1
     out[-s] <- clust_idx2
     out
-  }, mc.set.seed = FALSE, mc.cores = get_cores()) |>
+  }, get_cores()) |>
   do.call(what = base::rbind) |> t()
 
   fix_nm <- function(x, y) paste0(y, x)
