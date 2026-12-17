@@ -124,3 +124,39 @@ test_that("an error inside a repeat (`size` too big) is reported clearly", {
     fixed = TRUE
   )
 })
+
+test_that("`progeny_cluster()` restores the RNG kind and is reproducible", {
+  kind <- RNGkind()
+  p1 <- progeny_cluster(progeny_data, clust_iter = 2:4L, repeats = 2L,
+                        r_seed = 5, n_iter = 3L, size = 6)
+  expect_equal(RNGkind(), kind)
+  p2 <- progeny_cluster(progeny_data, clust_iter = 2:4L, repeats = 2L,
+                        r_seed = 5, n_iter = 3L, size = 6)
+  expect_equal(p1$scores, p2$scores)
+  expect_equal(p1$random_scores, p2$random_scores)
+})
+
+# Internals ----
+test_that("`calc_gap_score()` is the mean 2nd difference of the scores", {
+  s <- matrix(c(1, 2, 4, 8,
+                1, 3, 5, 6), nrow = 2L, byrow = TRUE,
+              dimnames = list(NULL, sprintf("k=%i", 2:5)))
+  gap <- calc_gap_score(s)
+  expect_named(gap, colnames(s))
+  # first: s1 - 2 s2 + s3; middle: 2 s_i - s_(i-1) - s_(i+1); last: mirror
+  expect_equal(unname(gap[1L]), mean(c(1 - 4 + 4, 1 - 6 + 5)))
+  expect_equal(unname(gap[2L]), mean(c(4 - 1 - 4, 6 - 1 - 5)))
+  expect_equal(unname(gap[3L]), mean(c(8 - 2 - 8, 10 - 3 - 6)))
+  expect_equal(unname(gap[4L]), mean(c(8 - 8 + 2, 6 - 10 + 3)))
+})
+
+test_that("`calc_stability()` is `NA` when no sample is mis-clustered", {
+  # 2 clusters of 2, probabilities of co-clustering 1 within, 0 between
+  pij <- matrix(0, 4L, 4L)
+  pij[1:2, 1:2] <- 1
+  pij[3:4, 3:4] <- 1
+  expect_true(is.na(calc_stability(list(Pij = pij, size = 2, k = 2))))
+  # co-clustering between clusters gives a finite, smaller score
+  pij[1L, 3L] <- pij[3L, 1L] <- 0.5
+  expect_true(is.finite(calc_stability(list(Pij = pij, size = 2, k = 2))))
+})
