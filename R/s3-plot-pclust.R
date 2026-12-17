@@ -15,6 +15,13 @@
 #' @export
 plot.pclust <- function(x, ...) {
 
+  if ( !requireNamespace("patchwork", quietly = TRUE) ) {
+    stop(
+      "The `patchwork` package is required to plot a `pclust` object. ",
+      "Please install it.", call. = FALSE
+    )
+  }
+
   ci95 <- as.data.frame(t(x$ci95_scores))
   pdf <- cbind(progeny_score = x$mean_scores,
                null_score    = x$mean_random_scores,
