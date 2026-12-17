@@ -27,10 +27,20 @@ plot.pclust <- function(x, ...) {
                null_score    = x$mean_random_scores,
                ci95) |>
     rn2col("cluster")
+
+  # `cluster` is a factor in the order of `k`; as a character the x-axis is
+  # sorted alphabetically, e.g. "k=10" before "k=2" for the default `2:10`
+  k_lvls <- pdf$cluster
+  pdf$cluster <- factor(pdf$cluster, levels = k_lvls)
   pdf <- pdf |>
     tidyr::pivot_longer(cols = c(null_score, progeny_score),
                         values_to = "score", names_to = "type")
   pdf$type <- factor(pdf$type, levels = c("progeny_score", "null_score"))
+
+  # The CI95 is of the progeny scores only (not the null), so only
+  # draw the error bars for the progeny points
+  ci_df <- pdf[pdf$type == "progeny_score", ]
+
   p1 <- pdf |>
     ggplot(aes(x = cluster, y = score, color = type, group = type)) +
     geom_point(size = 3, alpha = 0.75) +
@@ -39,13 +49,15 @@ plot.pclust <- function(x, ...) {
     geom_line() +
     labs(y = "Stability Score", x = "Clusters (k)",
          color = NULL, title = "Stability Scores") +
-    geom_errorbar(aes(ymin = `2.5%`, ymax = `97.5%`), width = 0.1) +
+    geom_errorbar(data = ci_df, aes(ymin = `2.5%`, ymax = `97.5%`),
+                  width = 0.1) +
     theme(plot.title = element_text(hjust = 0.5))
 
   pdf2 <- cbind(max_dist = x$D_max, gap_dist = x$D_gap) |>
     as.data.frame() |> rn2col("cluster") |>
     tidyr::pivot_longer(cols = c(max_dist, gap_dist),
                         names_to = "type", values_to = "score")
+  pdf2$cluster <- factor(pdf2$cluster, levels = k_lvls)
 
   p2 <- pdf2 |>
     ggplot(aes(x = cluster, y = score, color = type, group = type)) +
@@ -59,6 +71,5 @@ plot.pclust <- function(x, ...) {
          color = NULL, title = "Difference Scores") +
     theme(plot.title = element_text(hjust = 0.5))
 
-  p2
   withr::with_namespace("patchwork", p1 + p2)
 }
