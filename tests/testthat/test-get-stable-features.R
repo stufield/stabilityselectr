@@ -132,3 +132,16 @@ test_that("`get_stable_features()` trips warning when no stable features found",
     expect_snapshot( print(thresh_feat_tbl) )
   )
 })
+
+# `thresh` ----
+test_that("`get_stable_features()` checks `thresh`", {
+  msg <- "`thresh` must be numeric in [0, 1] with no missing values."
+  for ( bad in list(NA_real_, 1.01, -0.1, c(0.5, NA), "0.5", numeric(0)) ) {
+    expect_error(get_stable_features(ss, bad), msg, fixed = TRUE)
+    expect_error(get_stable_features(ss$stabpath_matrix, bad), msg,
+                 fixed = TRUE)
+  }
+  # the limits are valid; at 1 nothing is selected
+  expect_named(get_stable_features(ss, c(0, 1)), c("thresh_0", "thresh_1"))
+  expect_equal(nrow(get_stable_features(ss, 0)$thresh_0), n_feat)
+})

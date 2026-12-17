@@ -126,6 +126,14 @@ get_stable_features.matrix <- function(x, thresh = 0.75,
       "Are you sure this is a matrix of stability paths?", call. = FALSE
     )
   }
+  if ( !is.numeric(thresh) || length(thresh) == 0L || anyNA(thresh) ||
+       any(thresh < 0 | thresh > 1) ) {
+    stop(
+      "`thresh` must be numeric in [0, 1] with no missing values.",
+      call. = FALSE
+    )
+  }
+
   base_fn <- function(x, pi, add_features) {
     # within this function internal, thresh == pi
     df <- data.frame(MaxSelectProb = apply(x, 1, max)) |> rn2col("feature")

@@ -45,3 +45,15 @@ test_that("`calc_emp_fdr()` trips a warning when < 5 permutations", {
            thresh_0.7 = 20, thresh_0.8 = 19.50, thresh_0.9 = 4.25)
   )
 })
+
+# Errors ----
+test_that("`calc_emp_fdr()` needs permutation data and a threshold sequence", {
+  expect_error(calc_emp_fdr(ss, 0.6), "`x` must be created with `n_perm > 0`.",
+               fixed = TRUE)
+  expect_error(calc_emp_fdr(1:5, 0.6), "`x` must be a `stab_sel` object.",
+               fixed = TRUE)
+  expect_error(calc_emp_fdr(ss_perm), "Must pass `thresh_seq =` param",
+               fixed = TRUE)
+  expect_error(calc_emp_fdr(ss_perm, 1.5),
+               "`thresh` must be numeric in [0, 1]", fixed = TRUE)
+})
