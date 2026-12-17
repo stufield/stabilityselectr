@@ -218,15 +218,12 @@ stability_selection <- function(x, y = NULL,
 
   if ( n_perm > 0L ) {
     perm_seq <- seq_len(n_perm)
-    if ( inherits(y, "matrix") ) {
-      perm_y <- lapply(perm_seq, function(i) {
-        y[sample(1:nrow(y), nrow(y)), ]}) # nolint: seq_linter.
-    } else if ( is.vector(y) || is.factor(y) ) {
-      perm_y <- lapply(perm_seq, function(i) {
-        y[sample(1:length(y), length(y))]}) # nolint: seq_linter.
-    } else {
-      perm_y <- list()
-    }
+    # permute the rows of `y`; for no `y` (PCA kernels) this stays `NULL`,
+    # and for a matrix (incl. `survival::Surv`) rows are kept as pairs
+    perm_y <- lapply(perm_seq, function(i) {
+      idx <- sample(nrow(x))
+      if ( is.null(dim(y)) ) y[idx] else y[idx, , drop = FALSE]
+    })
   }
 
   W <- .calcW(ncol(x), alpha, Pw, kernel)

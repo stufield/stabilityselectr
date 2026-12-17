@@ -247,6 +247,29 @@ test_that("`calc_stability_paths()` leaves the search path unchanged", {
   expect_equal(search(), before)
 })
 
+test_that("permutation works for a `survival::Surv` response and for PCA", {
+  # a `Surv` response is a matrix, but not of class "matrix"; it used to
+  # fail with 'subscript out of bounds'
+  xcox <- feature_matrix(log_rfu(simdata))
+  ycox <- survival::Surv(simdata$time, simdata$status)
+  ss_cox <- stability_selection(xcox, ycox, kernel = "cox", n_iter = 3L,
+                                n_perm = 2L, alpha = 0.8, Pw = 0.5,
+                                r_seed = 1)
+  expect_true(ss_cox$perm_data)
+  expect_length(ss_cox$permpath_list, 2L)
+  # PCA is unsupervised: nothing to permute, but the object is valid
+  ss_pca <- stability_selection(x, kernel = "pca.thresh", alpha = 2,
+                                n_iter = 3L, n_perm = 2L, r_seed = 1)
+  expect_true(ss_pca$perm_data)
+})
+
+test_that("a 1-column matrix response keeps its shape when permuted", {
+  y1c <- matrix(rnorm(nrow(x)), ncol = 1L)
+  ss1 <- stability_selection(x, y1c, kernel = "lasso", n_iter = 3L,
+                             n_perm = 2L, r_seed = 1)
+  expect_length(ss1$permpath_list, 2L)
+})
+
 # Errors in parallel workers ----
 test_that("an error inside the parallel iterations is not swallowed", {
   skip_on_os("windows")
