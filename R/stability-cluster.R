@@ -75,7 +75,7 @@ stability_cluster <- function(data, k, n_iter = 100L, r_seed = 1234) {
   # Claude says "L'Ecuyer-CMRG" is better cross
   # platform & in parallel processing
   rng <- RNGkind("L'Ecuyer-CMRG")
-  withr::defer(restore_rng_kind(rng))
+  withr::defer(.restore_rng_kind(rng))
 
   c_mat <- parallel::mclapply(1:n_iter, function(i) {
     # set seed here and turn off mc control
