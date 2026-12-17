@@ -70,6 +70,10 @@
 progeny_cluster <- function(data, clust_iter = 2:10L, repeats = 10L,
                             r_seed = 1234, ...) {
 
+  if ( anyNA(clust_iter) || !is.numeric(clust_iter) ) {
+    stop("`clust_iter` must be numeric with no missing values.", call. = FALSE)
+  }
+
   if ( length(clust_iter) < 3L ) {
     stop(
       "The number of clusters for comparison is too small: ",
@@ -99,6 +103,13 @@ progeny_cluster <- function(data, clust_iter = 2:10L, repeats = 10L,
     stop(
       "The number of iterations can't be zero or negative. ",
       "Please use a positive value.", call. = FALSE
+    )
+  }
+
+  if ( !"size" %in% names(list(...)) ) {
+    stop(
+      "You must pass a `size =` argument via the `...` to `progeny_cluster()`.",
+      call. = FALSE
     )
   }
 

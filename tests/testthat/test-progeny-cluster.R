@@ -90,6 +90,27 @@ test_that("`progeny_k()` trips appropriate errors as expected", {
   )
 })
 
+test_that("`progeny_cluster()` requires a `size =` via the `...`", {
+  expect_error(
+    progeny_cluster(progeny_data, clust_iter = 2:6L, repeats = 2L, n_iter = 5L),
+    "You must pass a `size =` argument via the `...` to `progeny_cluster()`.",
+    fixed = TRUE
+  )
+})
+
+test_that("`progeny_cluster()` requires a numeric `clust_iter` without `NA`", {
+  expect_error(
+    progeny_cluster(progeny_data, clust_iter = c(2, NA, 4), n_iter = 5L,
+                    size = 6),
+    "`clust_iter` must be numeric with no missing values.", fixed = TRUE
+  )
+  expect_error(
+    progeny_cluster(progeny_data, clust_iter = c("2", "3", "4"), n_iter = 5L,
+                    size = 6),
+    "`clust_iter` must be numeric", fixed = TRUE
+  )
+})
+
 test_that("an error inside a repeat (`size` too big) is reported clearly", {
   skip_on_os("windows")
   # `mclapply()` only warns about the failed worker; the error used to
