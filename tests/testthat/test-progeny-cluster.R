@@ -41,8 +41,8 @@ test_that("`pclust` S3 print method returns expected known output", {
 # error handling ----
 test_that("cluster comparisons is at least 3 ... throw error", {
   expect_error(
-    progeny_cluster(progeny_data, clust_iter = 2:3L,
-    "The number of clusters for comparison is too small: 2")
+    progeny_cluster(progeny_data, clust_iter = 2:3L),
+    "The number of clusters for comparison is too small: 2"
   )
 })
 
