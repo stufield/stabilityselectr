@@ -90,10 +90,11 @@ calc_stability_paths <- function(x, y = NULL, kernel,
          ". Please check call.", call. = FALSE)
   )
 
-  env <- function() parent.frame(n = 1)
-  get("attach")(env(), name = "ss_tmp", pos = 2L,
-                warn.conflicts = FALSE)
-  on.exit(get("detach")("ss_tmp", character.only = TRUE))
+  # The `.calc_*()` helpers take no arguments and read
+  #   `x1`, `y1`, `p`, `alpha` etc. as free variables.
+  #    Re-point their enclosing environment at this frame so the
+  #    variables resolve here.
+  environment(.stab_path_type) <- environment()
   .stab_path_type()
 }
 

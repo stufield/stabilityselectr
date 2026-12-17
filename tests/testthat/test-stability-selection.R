@@ -159,3 +159,29 @@ test_that("`stability_selection()` generates expected values for the Cox kernel"
       ), n = Inf)
   })
 })
+
+# Names of the user's workspace ----
+test_that("objects in the global env never replace the internal variables", {
+  # `calc_stability_paths()` used to `attach()` its frame *behind* the global
+  #  env, so a user's `p`, `x1`, `y2`, `alpha`, `kernel` ... were used instead
+  ref <- stability_selection(x, y, n_iter = 5L, alpha = 0.8, Pw = 0.5,
+                             r_seed = 7)
+  glob <- globalenv()
+  decoys <- list(p = 3L, x1 = matrix(0, 2, 2), x2 = "a", y1 = NULL, y2 = 1,
+                 alpha = 0.1, Pw = 0.9, kernel = "lasso",
+                 lambda_seq = 1, standardize = NA, W = 1)
+  withr::defer(rm(list = names(decoys), envir = glob))
+  list2env(decoys, envir = glob)
+  decoyed <- stability_selection(x, y, n_iter = 5L, alpha = 0.8, Pw = 0.5,
+                                 r_seed = 7)
+  expect_equal(decoyed, ref)
+})
+
+test_that("`calc_stability_paths()` leaves the search path unchanged", {
+  before <- search()
+  lam    <- ss$lambda[1:5]
+  withr::with_seed(1, calc_stability_paths(x, y, "binomial", lambda_seq = lam,
+                                           alpha = 0.8, Pw = 0.5,
+                                           standardize = TRUE))
+  expect_equal(search(), before)
+})
