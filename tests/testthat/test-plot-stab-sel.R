@@ -43,3 +43,29 @@ test_that("`add_perm = TRUE` copes with FDR breaks that are repeated or unreache
   p    <- plot(ss_perm, thresh = 0.8, add_perm = TRUE, emp_thresh = thr)
   expect_equal(length(p$layers), base + (n_ok > 0L))
 })
+
+# plot_permuted_data ----
+test_that("`plot_permuted_data()` plots 1 of the null permutation paths", {
+  p <- plot_permuted_data(ss_perm, 3L, thresh = 0.7)
+  expect_s3_class(p, "ggplot")
+  d <- plot_data(p)
+  expect_equal(nrow(d), nrow(ss_perm$permpath_list[[3L]]) *
+                 ncol(ss_perm$permpath_list[[3L]]))
+  # x-axis is the permutation lambda sequence, not the full one
+  expect_equal(length(unique(d$lambda_norm)), length(ss_perm$perm_lambda))
+  expect_equal(range(d$prob), range(ss_perm$permpath_list[[3L]]))
+})
+
+test_that("`plot_permuted_data()` checks `x` and `which`", {
+  expect_error(plot_permuted_data(1:3, 1L), "`x` must be a `stab_sel` object.",
+               fixed = TRUE)
+  expect_error(plot_permuted_data(ss, 1L), "`x` must have permuted data",
+               fixed = TRUE)
+  for ( bad in list(0L, 11L, 1.5, NA, c(1L, 2L), -1L) ) {
+    expect_error(plot_permuted_data(ss_perm, bad),
+                 "Must choose a single whole number in [1, 10].", fixed = TRUE)
+  }
+  # not interactive: `which =` is required
+  expect_error(plot_permuted_data(ss_perm), "Please pass `which =`",
+               fixed = TRUE)
+})

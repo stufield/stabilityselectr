@@ -14,10 +14,15 @@
 #' @export
 plot_permuted_data <- function(x, which = NULL, ...) {
   stopifnot(
+    "`x` must be a `stab_sel` object." = is_stab_sel(x),
     "`x` must have permuted data. Please set `n_perm`." = x$perm_data
   )
+  L <- length(x$permpath_list)
   if ( is.null(which) ) {
-    L   <- length(x$permpath_list)
+    if ( !interactive() ) {
+      stop("Please pass `which =` in a non-interactive session.",
+           call. = FALSE)
+    }
     idx <- readline(
              paste(
                "Which of the", L, "permuted null stability",
@@ -25,11 +30,15 @@ plot_permuted_data <- function(x, which = NULL, ...) {
              )
            )
     which <- as.numeric(idx)
-    if ( which > L ) {
-      stop( "Must choose a value in [1, ", L, "].", call. = FALSE)
-    }
+  }
+  if ( length(which) != 1L || is.na(which) || which < 1 || which > L ||
+       which != round(which) ) {
+    stop( "Must choose a single whole number in [1, ", L, "].", call. = FALSE)
   }
   x$lambda          <- x$perm_lambda
   x$stabpath_matrix <- x$permpath_list[[which]]
-  plot(x, plot_perm = FALSE, ...)
+  # No further permutations of the null: skip the (slow) empirical FDR
+  # in `summary()` and the permutation cutoff lines in the plot
+  x$perm_data       <- FALSE
+  plot(x, add_perm = FALSE, ...)
 }
