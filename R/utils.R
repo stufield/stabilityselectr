@@ -68,6 +68,13 @@ get_cores <- function() {
   invisible(NULL)
 }
 
+#' Is `x` a single non-missing number in `[lo, hi]`
+#' @noRd
+.is_num1 <- function(x, lo = -Inf, hi = Inf, whole = FALSE) {
+  is.numeric(x) && length(x) == 1L && !is.na(x) && x >= lo && x <= hi &&
+    (!whole || x == round(x))
+}
+
 
 #' Internal for calculating the AUC for all stability paths
 #'   using the trapezoidal rule. Must use `abs()` because decreasing.

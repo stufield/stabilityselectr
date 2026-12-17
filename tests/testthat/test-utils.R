@@ -2,6 +2,21 @@
 # Setup ----
 withr::local_options(list(signal.quiet = TRUE))
 
+# .is_num1 ----
+test_that("`.is_num1()` checks a single number within bounds", {
+  expect_true(.is_num1(1))
+  expect_true(.is_num1(0.5, lo = 0, hi = 1))
+  expect_true(.is_num1(1, lo = 0, hi = 1))          # bounds are inclusive
+  expect_false(.is_num1(1.1, lo = 0, hi = 1))
+  expect_false(.is_num1(-0.1, lo = 0, hi = 1))
+  expect_false(.is_num1(NA_real_))
+  expect_false(.is_num1(NULL))
+  expect_false(.is_num1("1"))
+  expect_false(.is_num1(1:2))
+  expect_true(.is_num1(3, whole = TRUE))
+  expect_false(.is_num1(2.5, whole = TRUE))
+})
+
 # .check_perm ----
 test_that("`.check_perm()` traps objects without permutations", {
   expect_error(.check_perm(1:3), "`x` must be a `stab_sel` object.",

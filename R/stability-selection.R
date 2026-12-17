@@ -195,6 +195,8 @@ stability_selection <- function(x, y = NULL,
 
   kernel <- match.arg(kernel)
 
+  .check_stab_sel_args(x, y, kernel, n_iter, n_perm, alpha, Pw)
+
   if ( impute_outliers ) {
     x <- apply(x, 2, impute_outliers, n_sigma = impute_n_sigma)
   }
@@ -343,10 +345,47 @@ stability_selection <- function(x, y = NULL,
        standardize      = standardize,
        impute_outliers  = impute_outliers,
        lambda_min_ratio = lambda_min_ratio,
-       perm_data        = length(permpath_list) > 0L & n_perm > 0L,
+       perm_data        = length(permpath_list) > 0L && n_perm > 0L,
        permpath_list    = permpath_list,
        perm_lambda      = perm_lambda,
        permpath_max     = perm_max_mat,
        beta             = beta,
        r_seed           = r_seed) |> add_class("stab_sel")
+}
+
+
+#' Check the arguments of `stability_selection()`
+#'
+#' Fail early with a clear message; otherwise bad values are silently
+#'   accepted (`n_iter = 0` runs 2 iterations and divides by 0) or
+#'   fail deep inside `glmnet()` or `mclapply()`.
+#'
+#' @noRd
+.check_stab_sel_args <- function(x, y, kernel, n_iter, n_perm, alpha, Pw) {
+  pca <- kernel %in% c("pca.sd", "pca.thresh")
+  stopifnot(
+    "`x` must have column names (the feature names)." =
+      !is.null(colnames(x)) && !anyNA(colnames(x)) && all(nzchar(colnames(x))),
+    "`x` column names (features) must be unique." = !anyDuplicated(colnames(x)),
+    "`n_iter` must be a single whole number >= 1." =
+      .is_num1(n_iter, lo = 1, whole = TRUE),
+    "`n_perm` must be a single whole number >= 0." =
+      .is_num1(n_perm, lo = 0, whole = TRUE),
+    "`Pw` must be `NA` or a single number in [0, 1]." =
+      length(Pw) == 1L && (is.na(Pw) || .is_num1(Pw, 0, 1))
+  )
+  if ( !pca ) {
+    stopifnot(
+      "`y` is required for this `kernel`." = !is.null(y),
+      "`alpha` must be a single number in (0, 1]." =
+        .is_num1(alpha, lo = .Machine$double.eps, hi = 1)
+    )
+  }
+  if ( !is.null(y) && NROW(y) != nrow(x) ) {
+    stop(
+      "The number of observations in `y` (", NROW(y), ") does not match ",
+      "the number of rows in `x` (", nrow(x), ").", call. = FALSE
+    )
+  }
+  invisible(TRUE)
 }
