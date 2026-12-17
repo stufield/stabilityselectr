@@ -160,6 +160,67 @@ test_that("`stability_selection()` generates expected values for the Cox kernel"
   })
 })
 
+# Input validation ----
+test_that("`stability_selection()` requires unique, non-empty column names", {
+  x_nn <- x
+  colnames(x_nn) <- NULL
+  expect_error(stability_selection(x_nn, y, n_iter = 2L),
+               "`x` must have column names", fixed = TRUE)
+  x_dup <- x
+  colnames(x_dup)[2L] <- colnames(x_dup)[1L]
+  expect_error(stability_selection(x_dup, y, n_iter = 2L),
+               "`x` column names (features) must be unique.", fixed = TRUE)
+  colnames(x_dup)[2L] <- ""
+  expect_error(stability_selection(x_dup, y, n_iter = 2L),
+               "`x` must have column names", fixed = TRUE)
+})
+
+test_that("`stability_selection()` requires `y` of matching length", {
+  expect_error(stability_selection(x, NULL, n_iter = 2L),
+               "`y` is required for this `kernel`.", fixed = TRUE)
+  expect_error(
+    stability_selection(x, y[-1L], n_iter = 2L),
+    "The number of observations in `y` (99) does not match the number of rows",
+    fixed = TRUE
+  )
+})
+
+test_that("`stability_selection()` traps bad `n_iter`, `n_perm`, `alpha`, `Pw`", {
+  # `n_iter = 0` used to run 2 iterations (`seq(0)`) and divide by 0
+  for ( bad in list(0, -1, 2.5, NA_real_, c(5, 10), "5") ) {
+    expect_error(stability_selection(x, y, n_iter = bad),
+                 "`n_iter` must be a single whole number >= 1.", fixed = TRUE)
+  }
+  for ( bad in list(-1, 1.5, NA_real_, c(1, 2)) ) {
+    expect_error(stability_selection(x, y, n_iter = 2L, n_perm = bad),
+                 "`n_perm` must be a single whole number >= 0.", fixed = TRUE)
+  }
+  for ( bad in list(0, -0.5, 1.5, NA_real_, c(0.5, 0.6), "a") ) {
+    expect_error(stability_selection(x, y, n_iter = 2L, alpha = bad),
+                 "`alpha` must be a single number in (0, 1].", fixed = TRUE)
+  }
+  for ( bad in list(-0.1, 2, c(0.2, 0.5), "a") ) {
+    expect_error(stability_selection(x, y, n_iter = 2L, Pw = bad),
+                 "`Pw` must be `NA` or a single number in [0, 1].",
+                 fixed = TRUE)
+  }
+})
+
+test_that("`stability_selection()` accepts `Pw = NA` and `alpha = 1`", {
+  ss_na <- stability_selection(x, y, n_iter = 5L, Pw = NA, r_seed = 1)
+  expect_s3_class(ss_na, "stab_sel")
+  expect_true(is.na(ss_na$Pw))
+  expect_s3_class(stability_selection(x, y, n_iter = 5L, alpha = 1), "stab_sel")
+})
+
+test_that("PCA kernels need no `y` and take a number of PCs as `alpha`", {
+  ss_pca <- stability_selection(x, kernel = "pca.sd", alpha = 2, n_iter = 5L)
+  expect_s3_class(ss_pca, "stab_sel")
+  expect_equal(ss_pca$kernel, "pca.sd")
+  expect_length(ss_pca$lambda, 100L)   # PCA lambdas are not padded
+  expect_null(ss_pca$beta)             # no `glmnet()` betas for PCA
+})
+
 # Names of the user's workspace ----
 test_that("objects in the global env never replace the internal variables", {
   # `calc_stability_paths()` used to `attach()` its frame *behind* the global
