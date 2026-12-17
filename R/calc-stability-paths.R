@@ -91,9 +91,9 @@ calc_stability_paths <- function(x, y = NULL, kernel,
   )
 
   # The `.calc_*()` helpers take no arguments and read
-  #   `x1`, `y1`, `p`, `alpha` etc. as free variables.
-  #    Re-point their enclosing environment at this frame so the
-  #    variables resolve here.
+  #   `x1`, `y1`, `p`, `alpha` etc. as free variables
+  #   - Re-point their enclosing environment at this frame so the
+  #     variables resolve here
   environment(.stab_path_type) <- environment()
   .stab_path_type()
 }
@@ -106,7 +106,7 @@ calc_stability_paths <- function(x, y = NULL, kernel,
   W <- .calcW(p, alpha, Pw, kernel)
 
   # selected (0, 1) for the features x lambda of 1 half of the data;
-  # the same fit is applied to both halves
+  #   the same fit is applied to both halves
   fit_half <- function(.x, .y) {
     glmnet::glmnet(.x, .y, family = "binomial",
                    lambda = lambda_seq,
@@ -171,7 +171,7 @@ calc_stability_paths <- function(x, y = NULL, kernel,
   W <- .calcW(p, alpha, Pw, kernel)
 
   # a failed `glmnet()` fit is replaced by a no-selection matrix with the same
-  # dimensions as a successful fit, so the 2 halves can always be added
+  #   dimensions as a successful fit, so the 2 halves can always be added
   fit_half <- function(.x, .y) {
     tryCatch({
       glmnet::glmnet(
@@ -190,8 +190,8 @@ calc_stability_paths <- function(x, y = NULL, kernel,
   h2 <- fit_half(x2, y2)
 
   # A fit that errors (`NULL`), or that stops before the end of the lambda
-  # path (`glmnet()` warns "Convergence ... not reached ... solutions for
-  # larger lambdas returned" and gives fewer columns), is an "error"
+  #   path (`glmnet()` warns "Convergence ... not reached ... solutions for
+  #   larger lambdas returned" and gives fewer columns), is an "error"
   failed  <- function(.h) is.null(.h) || ncol(.h) < length(lambda_seq)
   err_cnt <- failed(h1) + failed(h2)
 
@@ -201,8 +201,8 @@ calc_stability_paths <- function(x, y = NULL, kernel,
   }
 
   # Selected (0, 1) at each lambda; any lambda *not* solved is "not selected".
-  # Always `p x length(lambda_seq)` so the 2 halves, and then all the
-  # iterations, can be added; the truncated fit used to be `p x 1`
+  #   Always `p x length(lambda_seq)` so the 2 halves, and then all the
+  #   iterations, can be added; the truncated fit used to be `p x 1`
   to_selected <- function(.h) {
     sel <- matrix(0, nrow = p, ncol = length(lambda_seq))
     if ( !is.null(.h) ) {

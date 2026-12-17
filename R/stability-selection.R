@@ -219,7 +219,7 @@ stability_selection <- function(x, y = NULL,
   if ( n_perm > 0L ) {
     perm_seq <- seq_len(n_perm)
     # permute the rows of `y`; for no `y` (PCA kernels) this stays `NULL`,
-    # and for a matrix (incl. `survival::Surv`) rows are kept as pairs
+    #   and for a matrix (incl. `survival::Surv`) rows are kept as pairs
     perm_y <- lapply(perm_seq, function(i) {
       idx <- sample(nrow(x))
       if ( is.null(dim(y)) ) y[idx] else y[idx, , drop = FALSE]
