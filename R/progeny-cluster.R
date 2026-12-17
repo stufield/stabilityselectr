@@ -115,7 +115,7 @@ progeny_cluster <- function(data, clust_iter = 2:10L, repeats = 10L,
   # Claude says "L'Ecuyer-CMRG" is better cross
   # platform & in parallel processing
   rng <- RNGkind("L'Ecuyer-CMRG")
-  withr::defer(restore_rng_kind(rng))
+  withr::defer(.restore_rng_kind(rng))
 
   scores <- mclapply(seq(repeats), function(i) {
        withr::local_seed(i + r_seed)

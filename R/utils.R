@@ -51,7 +51,23 @@ get_cores <- function() {
   }
 }
 
-restore_rng_kind <- getFromNamespace("restore_rng_kind", "withr")
+# Restore the kinds returned by `RNGkind()`:
+#   Same as the unexported `withr:::restore_rng_kind()`, copied
+#   here so installation does not depend on a private withr function.
+#   - `kind` is the 3 element vector from `RNGkind()`, i.e. the kind,
+#      the normal kind, and the sample kind.
+.restore_rng_kind <- function(kind) {
+  RNGkind(kind[[1L]], normal.kind = kind[[2L]])
+  sample_kind <- kind[[3L]]
+  if ( identical(sample_kind, "Rounding") ) {
+    # R warns that the "Rounding" sampler is non-uniform
+    suppressWarnings(RNGkind(sample.kind = sample_kind))
+  } else {
+    RNGkind(sample.kind = sample_kind)
+  }
+  invisible(NULL)
+}
+
 
 #' Internal for calculating the AUC for all stability paths
 #'   using the trapezoidal rule. Must use `abs()` because decreasing.

@@ -212,7 +212,7 @@ stability_selection <- function(x, y = NULL,
   # platform & in parallel processing
   rng <- RNGkind("L'Ecuyer-CMRG")
   withr::local_seed(r_seed)
-  withr::defer(restore_rng_kind(rng))
+  withr::defer(.restore_rng_kind(rng))
 
   if ( n_perm > 0L ) {
     perm_seq <- seq_len(n_perm)

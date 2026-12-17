@@ -3,7 +3,7 @@
 # stab path tests were created using this RNGkind
 # this ensures the default doesn't get switched on remote machines
 rng <- RNGkind("Mersenne-Twister")
-withr::defer(restore_rng_kind(rng))
+withr::defer(.restore_rng_kind(rng))
 
 # Testing ----
 # L1-logistic ----
