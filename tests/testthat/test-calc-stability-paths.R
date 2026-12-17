@@ -246,3 +246,44 @@ test_that("`calc_stability_paths()` generates expected matrix `pca.sd`", {
                c(34, 51, 9, 33, 40, 2, 2, 20, 46, 32, 24, 13,
                  27, 33, 57, 57, 48, 33, 45, 8))
 })
+
+# Cox glmnet failures ----
+test_that("`calc_stability_paths()` for `cox` survives a failed `glmnet()` fit", {
+  xcox <- feature_matrix(log_rfu(simdata))[, 1:6]
+  # all event times are 0, which `glmnet()` rejects (an error) in both halves
+  y0  <- cbind(time = 0, status = simdata$status)
+  lam <- c(0.1, 0.05, 0.01)
+  # the message is `cat()`-ed; the warning gives the number of failures
+  out <- capture.output(
+    warn <- testthat::capture_warnings(
+      mat <- withr::with_seed(1, calc_stability_paths(
+        xcox, y0, kernel = "cox", standardize = TRUE, lambda_seq = lam,
+        alpha = 0.8, Pw = 0.5
+      ))
+    )
+  )
+  expect_match(paste(out, collapse = " "), "`glmnet()` error in", fixed = TRUE)
+  expect_identical(warn, "Detected 2 `glmnet()` *cox* errors")
+  # a failed fit is "nothing selected", with the *same dims* as a good fit
+  expect_equal(dim(mat), c(6L, 3L))
+  expect_true(all(mat == 0))
+})
+
+test_that("`calc_stability_paths()` for `cox` pads a truncated `glmnet()` path", {
+  xcox <- feature_matrix(log_rfu(simdata))[, 1:6]
+  # no events: `glmnet()` does not error, it warns and returns a `p x 1`
+  #  all-zero path ("solutions for larger lambdas returned"), which could not
+  #  be added to the `p x lambda` matrix
+  ycens <- cbind(time = simdata$time, status = 0)
+  lam   <- c(0.1, 0.05, 0.01)
+  warn  <- testthat::capture_warnings(
+    mat <- withr::with_seed(1, calc_stability_paths(
+      xcox, ycens, kernel = "cox", standardize = TRUE, lambda_seq = lam,
+      alpha = 0.8, Pw = 0.5
+    ))
+  )
+  expect_match(warn, "Detected 2 `glmnet()` *cox* errors", fixed = TRUE,
+               all = FALSE)
+  expect_equal(dim(mat), c(6L, 3L))
+  expect_true(all(mat == 0))
+})

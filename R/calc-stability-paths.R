@@ -186,48 +186,47 @@ calc_stability_paths <- function(x, y = NULL, kernel,
 
   W <- .calcW(p, alpha, Pw, kernel)
 
-  h1 <- tryCatch({   # tryCatch to handle glmnet failures
-    glmnet::glmnet(
-      x1, y1, family = "cox", standardize = FALSE,
-      lambda = lambda_seq, cox.ties = "efron",
-      penalty.factor = W)$beta
-    }, error = function(e) {
-      cat("\n`glmnet()` error in `calc_stability_paths()`:\n",
-          e$message, "\n")
-      rep.int(0, p)
-    }
-  )
-
-  err_cnt <- 0L
-
-  if ( sum(h1 == 0) == p ) {
-    err_cnt <- err_cnt + 1L
+  # a failed `glmnet()` fit is replaced by a no-selection matrix with the same
+  # dimensions as a successful fit, so the 2 halves can always be added
+  fit_half <- function(.x, .y) {
+    tryCatch({
+      glmnet::glmnet(
+        .x, .y, family = "cox", standardize = FALSE,
+        lambda = lambda_seq, cox.ties = "efron",
+        penalty.factor = W)$beta
+      }, error = function(e) {
+        cat("\n`glmnet()` error in `calc_stability_paths()`:\n",
+            e$message, "\n")
+        NULL
+      }
+    )
   }
 
-  h2 <- tryCatch({
-    glmnet::glmnet(
-      x2, y2, family = "cox", standardize = FALSE,
-      lambda = lambda_seq, cox.ties = "efron",
-      penalty.factor = W)$beta
-    }, error = function(e) {
-      cat("\n`glmnet()` error in `calc_stability_paths()`:\n",
-          e$message, "\n")
-      rep.int(0, p)
-    }
-  )
+  h1 <- fit_half(x1, y1)
+  h2 <- fit_half(x2, y2)
 
-  if ( sum(h2 == 0) == p ) {
-    err_cnt <- err_cnt + 1L
-  }
+  # A fit that errors (`NULL`), or that stops before the end of the lambda
+  # path (`glmnet()` warns "Convergence ... not reached ... solutions for
+  # larger lambdas returned" and gives fewer columns), is an "error"
+  failed  <- function(.h) is.null(.h) || ncol(.h) < length(lambda_seq)
+  err_cnt <- failed(h1) + failed(h2)
 
   if ( err_cnt > 0L ) {
     warning("Detected ", value(err_cnt), " `glmnet()` *cox* errors",
             call. = FALSE)
   }
 
-  first_half  <- matrix(as.numeric(as.logical(h1)), nrow = p)
-  second_half <- matrix(as.numeric(as.logical(h2)), nrow = p)
-  first_half + second_half
+  # Selected (0, 1) at each lambda; any lambda *not* solved is "not selected".
+  # Always `p x length(lambda_seq)` so the 2 halves, and then all the
+  # iterations, can be added; the truncated fit used to be `p x 1`
+  to_selected <- function(.h) {
+    sel <- matrix(0, nrow = p, ncol = length(lambda_seq))
+    if ( !is.null(.h) ) {
+      sel[, seq_len(ncol(.h))] <- matrix(as.numeric(as.logical(.h)), nrow = p)
+    }
+    sel
+  }
+  to_selected(h1) + to_selected(h2)
 }
 
 
