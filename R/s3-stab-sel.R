@@ -169,7 +169,7 @@ summary.stab_sel <- function(object, thresh = NULL, ...) {
 #'  consuming depending on the number of permutations.
 #'
 #' @param emp_thresh `numeric(n)`. A vector describing the empirical
-#'   threshold values to be used (`default = seq(1, 0.1, by = 0.01)`).
+#'   threshold values to be used (`default = seq(1, 0.1, by = -0.01)`).
 #'
 #' @return A `ggplot`.
 #'

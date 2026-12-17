@@ -160,7 +160,7 @@ from the null permutation be added to the plot
 consuming depending on the number of permutations.}
 
 \item{emp_thresh}{\code{numeric(n)}. A vector describing the empirical
-threshold values to be used (\code{default = seq(1, 0.1, by = 0.01)}).}
+threshold values to be used (\code{default = seq(1, 0.1, by = -0.01)}).}
 }
 \value{
 A \code{stab_sel} class object:
