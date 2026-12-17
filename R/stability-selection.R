@@ -247,7 +247,7 @@ stability_selection <- function(x, y = NULL,
 
   # THE ACTION ----
   stab_time <- system.time(
-    stabpath_mat <- mclapply(seq(n_iter), function(i) {
+    stabpath_mat <- .mclapply_stop(seq_len(n_iter), function(i) {
       withr::local_seed(r_seed + i)
       calc_stability_paths(x, y,
                            kernel         = kernel,
@@ -257,7 +257,7 @@ stability_selection <- function(x, y = NULL,
                            beta_threshold = beta_threshold,
                            elastic_alpha  = elastic_alpha,
                            standardize    = standardize)
-    }, mc.set.seed = FALSE, mc.cores = n_cores) |> Reduce(f = "+")
+    }, n_cores) |> Reduce(f = "+")
   )
   signal_done(
     "Stablity path run time:",
@@ -267,7 +267,7 @@ stability_selection <- function(x, y = NULL,
   if ( n_perm > 0L ) {
     perm_time <- system.time(
       permpath_list <- lapply(perm_seq, function(.j) {
-        mclapply(seq(n_iter), function(i) {
+        .mclapply_stop(seq_len(n_iter), function(i) {
           withr::local_seed(r_seed + i)
           calc_stability_paths(x, perm_y[[.j]],
                                kernel         = kernel,
@@ -277,7 +277,7 @@ stability_selection <- function(x, y = NULL,
                                standardize    = standardize,
                                beta_threshold = beta_threshold,
                                elastic_alpha  = elastic_alpha)
-          }, mc.set.seed = FALSE, mc.cores = n_cores) |> Reduce(f = "+")
+          }, n_cores) |> Reduce(f = "+")
       }) |> setNames(sprintf("Perm_%03i", perm_seq))
     )
     signal_done(

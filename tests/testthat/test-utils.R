@@ -17,6 +17,31 @@ test_that("`.is_num1()` checks a single number within bounds", {
   expect_false(.is_num1(2.5, whole = TRUE))
 })
 
+# .mclapply_stop ----
+test_that("`.mclapply_stop()` returns the list of results when all succeed", {
+  skip_on_os("windows")
+  expect_equal(.mclapply_stop(1:4, function(i) i^2, 2L), as.list((1:4)^2))
+  expect_equal(.mclapply_stop(1:4, function(i) i^2, 1L), as.list((1:4)^2))
+})
+
+test_that("`.mclapply_stop()` re-throws a worker error", {
+  skip_on_os("windows")
+  boom <- function(i) if ( i == 2L ) stop("boom ", i) else i
+  # `mclapply()` only warns about the failed worker
+  expect_error(
+    suppressWarnings(.mclapply_stop(1:3, boom, 2L)),
+    "Failed in 1 of 3 parallel iterations: boom 2"
+  )
+})
+
+test_that("`.mclapply_stop()` stops if a worker returns no result", {
+  skip_on_os("windows")
+  expect_error(
+    suppressWarnings(.mclapply_stop(1:2, function(i) NULL, 2L)),
+    "Failed in 2 of 2 parallel iterations: the worker process died"
+  )
+})
+
 # .check_perm ----
 test_that("`.check_perm()` traps objects without permutations", {
   expect_error(.check_perm(1:3), "`x` must be a `stab_sel` object.",
