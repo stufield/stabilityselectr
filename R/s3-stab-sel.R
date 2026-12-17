@@ -278,22 +278,28 @@ plot.stab_sel <- function(x, thresh = 0.60,
         "Skipping permutation cutoffs.", call. = FALSE
       )
     } else {
-      emp_breaks_list <- calc_emp_fdr_breaks(x, emp_thresh)
-      emp_breaks_list$breaks$line <- "dotted"
-      break_cols <- unname(col_palette) |> head(5L)
-      p <- p +
-        geom_hline(
-          data = emp_breaks_list$breaks,
-          mapping = aes(yintercept = piThresh, linetype = factor(MeanFPs)),
-          colour = break_cols
+      emp_breaks <- calc_emp_fdr_breaks(x, emp_thresh)$breaks
+      # A break never reached in `emp_thresh` is an `NA` row, and breaks
+      # that share a threshold repeat a row. Keep 1 line per reached break,
+      # otherwise the 5 fixed colours do not match the number of lines
+      emp_breaks <- emp_breaks[!is.na(emp_breaks$piThresh), ]
+      emp_breaks <- emp_breaks[!duplicated(emp_breaks$MeanFPs), ]
+      if ( nrow(emp_breaks) > 0L ) {
+        break_cols <- unname(col_palette) |> head(nrow(emp_breaks))
+        p <- p +
+          geom_hline(
+            data = emp_breaks,
+            mapping = aes(yintercept = piThresh, linetype = factor(MeanFPs)),
+            colour = break_cols
+            ) +
+          scale_linetype_manual(
+            name = "MeanFPs",
+            values = rep("dashed", length(break_cols))
           ) +
-        scale_linetype_manual(
-          name = "MeanFPs",
-          values = rep("dashed", length(break_cols))
-        ) +
-        guides(linetype = guide_legend(
-          override.aes = list(colour = break_cols))
-        )
+          guides(linetype = guide_legend(
+            override.aes = list(colour = break_cols))
+          )
+      }
     }
   }
   p
