@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">stabilityselectr</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.2.0.9000</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.3.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -38,10 +38,110 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="stabilityselectr-development-version">stabilityselectr (development version)<a class="anchor" aria-label="anchor" href="#stabilityselectr-development-version"></a></h2>
+<ul><li>
+</li></ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.3.0" id="stabilityselectr-030">stabilityselectr 0.3.0<a class="anchor" aria-label="anchor" href="#stabilityselectr-030"></a></h2>
 <div class="section level3">
-<h3 id="maintenance-development-version">Maintenance<a class="anchor" aria-label="anchor" href="#maintenance-development-version"></a></h3>
-<ul><li>The unit tests for the <code>cox</code> kernel are now snapshots, which are from <strong>glmnet</strong> 5.2. The selections of a few borderline features differ between glmnet 5.0 and 5.2 (the stopping point of its solver changed), so the snapshots fail with 5.0. After a future <strong>glmnet</strong> update, review the diff and accept the new snapshot.</li>
-<li>The snapshots of the stability path row sums are rounded to 3 decimals before they are printed, and always show all 3 (<code>24.490</code>, not <code>24.49</code>), so they do not depend on the CPU.</li>
+<h3 id="breaking-changes-0-3-0">Breaking changes<a class="anchor" aria-label="anchor" href="#breaking-changes-0-3-0"></a></h3>
+<p>No function is removed or renamed, and no signature changes. These calls used to run (or gave a wrong result) and now stop with an error, or give a different result:</p>
+<table class="table"><colgroup><col width="46%"><col width="31%"><col width="21%"></colgroup><thead><tr><th>Call</th>
+<th>Before</th>
+<th>Now</th>
+</tr></thead><tbody><tr><td>
+<code><a href="../reference/stability_selection.html">stability_selection()</a></code> with <code>n_iter = 0</code>, or a non-whole <code>n_iter</code> or <code>n_perm</code>
+</td>
+<td>Ran 2 iterations and divided by 0 (<code>NaN</code>), or ran</td>
+<td>Error</td>
+</tr><tr><td>
+<code><a href="../reference/stability_selection.html">stability_selection()</a></code> with <code>x</code> that has no, empty, or duplicated column names</td>
+<td>An object that <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code>, <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> and <code><a href="../reference/get_stable_features.html">get_stable_features()</a></code> could not use</td>
+<td>Error</td>
+</tr><tr><td>
+<code><a href="../reference/stability_selection.html">stability_selection()</a></code> with <code>alpha</code> outside (0, 1] (not PCA), <code>Pw</code> outside [0, 1], or <code>n_perm &lt; 0</code>
+</td>
+<td>Ran</td>
+<td>Error</td>
+</tr><tr><td>
+<code><a href="../reference/stability_selection.html">stability_selection()</a></code> with <code>y</code> of the wrong length, for the PCA kernels</td>
+<td>Ran</td>
+<td>Error</td>
+</tr><tr><td>
+<code><a href="../reference/get_stable_features.html">get_stable_features()</a></code>, <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code>, <code><a href="../reference/calc_emp_fdr.html">calc_emp_fdr()</a></code>, and the plots with <code>thresh</code> that is <code>NA</code>, below 0, or above 1</td>
+<td>An empty or odd table</td>
+<td>Error</td>
+</tr><tr><td>
+<code><a href="../reference/stability_cluster.html">stability_cluster()</a></code> with <code>k</code> of 1, not whole, or at least half the samples, or a bad <code>n_iter</code>
+</td>
+<td>
+<code>k = 1</code> ran; a large <code>k</code> gave a 1-row table of nonsense</td>
+<td>Error</td>
+</tr><tr><td>
+<code><a href="../reference/calc_emp_fdr.html">plot_permuted_data()</a></code> with no <code>which</code>, not interactive</td>
+<td>A different, unclear error</td>
+<td>Error with a clear message</td>
+</tr><tr><td>An error in a parallel iteration of <code><a href="../reference/stability_selection.html">stability_selection()</a></code>, <code><a href="../reference/stability_cluster.html">stability_cluster()</a></code>, or <code><a href="../reference/progeny_cluster.html">progeny_cluster()</a></code>
+</td>
+<td>A warning from <code>mclapply()</code>, then an unclear error or a wrong result</td>
+<td>Error with the first worker message</td>
+</tr><tr><td>
+<code><a href="../reference/stability_selection.html">stability_selection()</a></code> when the global environment has objects named <code>p</code>, <code>x1</code>, <code>alpha</code>, …</td>
+<td>The global objects were used in place of the internal ones</td>
+<td>The internal ones are used; the results differ</td>
+</tr><tr><td>
+<code>stability_selection(kernel = "cox")</code> when <code>glmnet()</code> stops early</td>
+<td>Error “non-conformable arrays”</td>
+<td>A result, with the warning</td>
+</tr><tr><td>
+<code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> of a <code>pclust</code> object</td>
+<td>Clusters sorted as <code>k=10</code>, <code>k=2</code>, …; CI95 drawn on the null</td>
+<td>Clusters in the order of <code>k</code>; CI95 on the progeny only</td>
+</tr></tbody></table></div>
+<div class="section level3">
+<h3 id="bug-fixes-0-3-0">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-0-3-0"></a></h3>
+<ul><li>
+<code><a href="../reference/stability_selection.html">stability_selection()</a></code> used the user’s own objects in place of its internal variables if they had the same name (<code>p</code>, <code>x1</code>, <code>x2</code>, <code>y1</code>, <code>y2</code>, <code>alpha</code>, <code>Pw</code>, <code>kernel</code>, <code>lambda_seq</code>, <code>standardize</code>, …) in the global environment. The paths were then wrong, or <code>glmnet()</code> failed with an unclear message. <code>calc_stability_paths()</code> no longer uses <code><a href="https://rdrr.io/r/base/attach.html" class="external-link">attach()</a></code>, so only its own variables are used. The search path is not changed.</li>
+<li>An error in a parallel iteration of <code><a href="../reference/stability_selection.html">stability_selection()</a></code>, <code><a href="../reference/stability_cluster.html">stability_cluster()</a></code> or <code><a href="../reference/progeny_cluster.html">progeny_cluster()</a></code> was only a warning from <code><a href="https://rdrr.io/r/parallel/mclapply.html" class="external-link">parallel::mclapply()</a></code>. The call then failed later with an unclear message (<code>length of 'dimnames' [2] not equal to array extent</code>), or returned a wrong result: <code><a href="../reference/stability_cluster.html">stability_cluster()</a></code> with a <code>k</code> that is too large gave a 1-row table of nonsense. These now stop with the first worker error.</li>
+<li>
+<code><a href="../reference/stability_selection.html">stability_selection()</a></code> with <code>n_perm &gt; 0</code> failed (“subscript out of bounds”) if <code>y</code> is a <code><a href="https://rdrr.io/pkg/survival/man/Surv.html" class="external-link">survival::Surv</a></code> object, as the permutation only handled objects of class <code>matrix</code>. A response with 1 column also lost its shape when permuted.</li>
+<li>
+<code>stability_selection(kernel = "cox")</code> added a <code>p x 1</code> matrix to the <code>p x lambda</code> paths if <code>glmnet()</code> stopped early (“solutions for larger lambdas returned”) or failed, and gave “non-conformable arrays”. A fit that stops or fails now counts as “nothing selected” for the lambdas it did not solve, and gives the warning as before.</li>
+<li>
+<code><a href="../reference/stability_selection.html">stability_selection()</a></code> printed “Timing stopped at: …” when an iteration failed, as <code><a href="https://rdrr.io/r/base/system.time.html" class="external-link">system.time()</a></code> does on an error. It now uses <code><a href="https://rdrr.io/r/base/proc.time.html" class="external-link">proc.time()</a></code>, so only the error is given.</li>
+<li>
+<code><a href="../reference/stability_cluster.html">stability_cluster()</a></code> failed with a small <code>n_iter</code> (or if a sample was never put in some cluster) because <code><a href="https://rdrr.io/r/base/table.html" class="external-link">table()</a></code> dropped the empty clusters. It now always has all <code>k</code> columns.</li>
+<li>
+<code>n_iter = 0</code> in <code><a href="../reference/stability_selection.html">stability_selection()</a></code> and <code><a href="../reference/stability_cluster.html">stability_cluster()</a></code> ran 2 iterations (<code>seq(0)</code>, <code>1:0</code>) and divided by 0. It is now an error.</li>
+<li>
+<code><a href="../reference/progeny_cluster.html">plot.pclust()</a></code> sorted the clusters alphabetically (<code>k=10</code> before <code>k=2</code>) for the default <code>clust_iter = 2:10</code>, and drew the CI95 of the progeny scores on the null scores. The x-axis is now in order of <code>k</code>, and only the progeny scores have the error bars.</li>
+<li>The legend of <code><a href="../reference/stability_selection.html">plot.stab_sel()</a></code> had 1 column, in place of 2 or 3, for exactly 24 or 36 labeled features.</li>
+<li>
+<code>plot.stab_sel(add_perm = TRUE)</code> failed (“replacement has 5 rows”) if some empirical FDR breaks are not reached by <code>emp_thresh</code>, or repeat a threshold. Only the reached, distinct breaks are now drawn.</li>
+<li>
+<code><a href="../reference/calc_emp_fdr.html">plot_permuted_data()</a></code> now checks <code>which</code> (it gave “subscript out of bounds”, or an error in a non-interactive session), and no longer computes the empirical FDR for the plot. It passed an unknown <code>plot_perm</code> argument, in place of <code>add_perm</code>.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="input-checks-0-3-0">Input checks<a class="anchor" aria-label="anchor" href="#input-checks-0-3-0"></a></h3>
+<ul><li>
+<code><a href="../reference/stability_selection.html">stability_selection()</a></code> now stops, with a clear message, if <code>x</code> has no, empty, or duplicated column names (the result could not be used with <code><a href="../reference/get_stable_features.html">get_stable_features()</a></code>), if <code>y</code> is missing for a supervised kernel, if the length of <code>y</code> is not <code>nrow(x)</code>, or if <code>n_iter</code>, <code>n_perm</code>, <code>alpha</code> (in (0, 1]) or <code>Pw</code> (<code>NA</code> or in [0, 1]) is out of range. <code>alpha</code> for the PCA kernels is still the number of components.</li>
+<li>
+<code><a href="../reference/get_stable_features.html">get_stable_features()</a></code> (and so <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code>, <code><a href="../reference/calc_emp_fdr.html">calc_emp_fdr()</a></code> and the plots) now errors if <code>thresh</code> is not numeric in [0, 1] or has a missing value. <code>thresh = NA</code> and <code>thresh &gt; 1</code> returned an empty table.</li>
+<li>
+<code><a href="../reference/stability_cluster.html">stability_cluster()</a></code> now checks <code>k</code> (a whole number, at least 2 and less than half the samples) and <code>n_iter</code>. <code><a href="../reference/progeny_cluster.html">progeny_cluster()</a></code> now requires <code>size</code> (with <code>n_iter</code>) and a numeric <code>clust_iter</code> without missing values.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="dependencies-0-3-0">Dependencies<a class="anchor" aria-label="anchor" href="#dependencies-0-3-0"></a></h3>
+<ul><li>
+<strong>glmnet</strong> (&gt;= 5.2) is now required. The stopping point of its solver changed between 5.0 and 5.2, so the borderline selections of the <code>cox</code> kernel differ for the same <code>r_seed</code>, and the <code>cox</code> snapshot tests fail with 5.0.</li>
+<li>
+<code><a href="../reference/progeny_cluster.html">plot.pclust()</a></code> checks that <strong>patchwork</strong> is installed and gives a clear message if not.</li>
+<li>
+<code>.restore_rng_kind()</code> is now a copy in the package of the unexported <code>withr:::restore_rng_kind()</code>, in place of a lookup with <code><a href="https://rdrr.io/r/utils/getFromNamespace.html" class="external-link">getFromNamespace()</a></code> when the package is built. Its result is unchanged (and is tested against the <strong>withr</strong> function).</li>
+</ul></div>
+<div class="section level3">
+<h3 id="internal-0-3-0">Internal<a class="anchor" aria-label="anchor" href="#internal-0-3-0"></a></h3>
+<ul><li>
+<code>.calc_l1()</code>, <code>.calc_lasso()</code>, <code>.calc_ridge()</code> and <code>.calc_cox()</code> each define one function for the fit of a half of the data and call it for both halves, in place of repeating the code. The results are unchanged.</li>
 </ul></div>
 </div>
     <div class="section level2">
