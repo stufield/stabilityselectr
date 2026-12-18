@@ -43,8 +43,6 @@ jobs:
           cache: false
           extra-packages:
             any::covr
-            github::stufield/helpr
-            github::stufield/wranglr
           needs: coverage
 
       - name: Test coverage & upload Codecov 🚀
